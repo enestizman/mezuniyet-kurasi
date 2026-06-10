@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mezuniyet Töreni Kura Sistemi</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c4A:#534AB7;--c4A-bg:#EEEDFE;
+  --c4B:#0F6E56;--c4B-bg:#E1F5EE;
+  --c4C:#993C1D;--c4C-bg:#FAECE7;
+  --c4D:#993556;--c4D-bg:#FBEAF0;
+  --c4E:#185FA5;--c4E-bg:#E6F1FB;
+  --bg:#F4F3F0;--surface:#FFFFFF;
+  --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.16);
+  --text:#1C1B18;--muted:#6E6D68;--radius:10px;
+}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:2rem 1rem}
+.wrap{max-width:980px;margin:0 auto}
+.hdr{text-align:center;margin-bottom:2rem}
+.hdr h1{font-size:24px;font-weight:600;letter-spacing:-0.4px}
+.hdr p{font-size:14px;color:var(--muted);margin-top:5px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:1.4rem}
+.leg{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 13px;font-size:13px}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.leg-name{font-weight:600}
+.leg-sub{color:var(--muted);font-size:12px}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:1.4rem}
+button{font-family:inherit;font-size:14px;font-weight:500;padding:9px 20px;border-radius:999px;border:1.5px solid var(--border2);cursor:pointer;transition:all .14s;background:var(--surface);color:var(--text)}
+button:hover{background:var(--bg)}
+button:active{transform:scale(.97)}
+.btn-main{background:#534AB7!important;color:#fff!important;border-color:#534AB7!important}
+.btn-main:hover{background:#3C3489!important;border-color:#3C3489!important}
+.btn-ghost{color:var(--muted)!important;border-color:var(--border)!important}
+.tabs{display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px;width:fit-content;margin:0 auto 1.4rem}
+.tab{font-family:inherit;font-size:13px;font-weight:500;padding:7px 18px;border-radius:999px;border:none;cursor:pointer;background:transparent;color:var(--muted);transition:all .15s}
+.tab.active{background:#534AB7;color:#fff}
+.view{display:none}.view.active{display:block}
+
+/* sıra görünümü */
+.row-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:.8rem}
+.row-hdr{display:flex;align-items:center;gap:10px;margin-bottom:.9rem}
+.row-badge{background:var(--bg);border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:600;padding:3px 12px;color:var(--muted)}
+.row-ok{margin-left:auto;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px}
+.row-ok.yes{background:#E1F5EE;color:#0F6E56}
+.row-ok.no{background:#FAECE7;color:#993C1D}
+.desks-row{display:flex;flex-wrap:wrap;gap:10px}
+.desk-box{width:80px;height:62px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.desk-box::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.d-num{font-size:10px;font-weight:700;color:var(--muted);line-height:1}
+.d-cls{font-size:12px;font-weight:700;line-height:1;margin-top:2px}
+.d-name{font-size:9px;line-height:1.2;text-align:center;padding:0 4px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px}
+
+/* stats */
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:1.4rem}
+.stat{display:flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font-size:13px;font-weight:500;border:1.5px solid transparent}
+.stat-val{font-weight:700;font-size:14px}
+.warn{background:#FAECE7;color:#993C1D;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:500;text-align:center;margin-bottom:1rem;display:none}
+.empty{text-align:center;padding:2.5rem;color:var(--muted);font-size:14px}
+
+/* liste */
+.list-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.list-table th{padding:9px 12px;text-align:left;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border);background:var(--bg);text-transform:uppercase;letter-spacing:.4px}
+.list-table td{padding:8px 12px;border-bottom:1px solid rgba(0,0,0,.04)}
+.list-table tr:last-child td{border-bottom:none}
+.cls-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff}
+.row-sep td{background:var(--bg);font-size:11px;font-weight:600;color:var(--muted);padding:5px 12px;letter-spacing:.5px;text-transform:uppercase}
+
+/* KROKİ */
+.floorplan{
+  --desk-size:clamp(34px,9.2vw,64px);
+  --desk-gap:clamp(3px,1.2vw,8px);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.4rem 1rem;
+  max-width:100%;
+  overflow:hidden;
+}
+.fp-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1.2rem;justify-content:center}
+.fp-leg{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.fp-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.fp-room{background:#ECEAE4;border:2px solid #C8C4BC;border-radius:16px;padding:1.4rem clamp(.35rem,2.2vw,1rem) 2rem;max-width:100%;overflow:hidden}
+/* sahne */
+.fp-stage-area{display:flex;justify-content:center;margin-bottom:2rem}
+.fp-stage{width:min(240px,70vw)}
+.fp-stage-back{height:20px;background:#4A4A4A;border-radius:6px 6px 0 0}
+.fp-stage-front{height:38px;background:#6B6B6B;border-radius:0 0 4px 4px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;letter-spacing:2px}
+/* masa sıraları */
+.fp-rows{display:flex;flex-direction:column;gap:clamp(8px,2vw,14px);width:100%}
+.fp-row-wrap{display:flex;align-items:center;gap:clamp(4px,1.3vw,10px);justify-content:center;width:100%;min-width:0}
+.fp-row-lbl{font-size:10px;font-weight:700;color:#999;width:clamp(24px,8vw,40px);text-align:right;flex:0 0 clamp(24px,8vw,40px)}
+.fp-desks{display:flex;gap:var(--desk-gap);min-width:0;flex:0 1 auto}
+/* çiçek masa wrapper */
+.fp-seat{position:relative;display:inline-flex;flex-direction:column;align-items:center;cursor:default;flex:0 0 var(--desk-size);width:var(--desk-size)}
+.fp-seat:hover svg{transform:scale(1.08);transition:transform .15s}
+.fp-seat svg{transition:transform .15s;display:block;width:var(--desk-size);height:var(--desk-size);max-width:100%}
+/* tooltip */
+.fp-tt{display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#1C1B18;color:#fff;font-size:11px;padding:4px 9px;border-radius:6px;white-space:nowrap;z-index:99;pointer-events:none;font-family:'Segoe UI',sans-serif}
+.fp-seat:hover .fp-tt{display:block}
+@media (max-width:480px){
+  body{padding:1rem .55rem}
+  .wrap{max-width:100%}
+  .hdr{margin-bottom:1.2rem}
+  .hdr h1{font-size:20px}
+  .tabs{width:100%;justify-content:center}
+  .tab{flex:1;padding:7px 8px;font-size:12px}
+  .floorplan{--desk-size:clamp(31px,8.5vw,38px);--desk-gap:3px;padding:.75rem .35rem}
+  .fp-legend{gap:7px;margin-bottom:.8rem}
+  .fp-leg{font-size:11px}
+  .fp-room{border-radius:12px;padding:.9rem .2rem 1.1rem}
+  .fp-stage-area{margin-bottom:1rem}
+  .fp-stage{width:150px}
+  .fp-stage-back{height:14px}
+  .fp-stage-front{height:28px;font-size:11px;letter-spacing:1.4px}
+  .fp-row-lbl{font-size:8px;width:22px;flex-basis:22px}
+  .fp-row-wrap{gap:3px}
+  .fp-tt{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1>Mezuniyet Töreni · Oturma Kura Sistemi</h1>
+    <p>26 masa · 4 sıra · Her sırada tüm şubeler · Aynı sınıf ardışık masalara düşmez</p>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="stats" id="stats"></div>
+  <div class="controls">
+    <button class="btn-main" onclick="draw()">✦ Kura Çek</button>
+    <button class="btn-ghost" onclick="reset()">Sıfırla</button>
+  </div>
+  <div class="warn" id="warn">Geçerli dağılım oluşturulamadı. Lütfen tekrar deneyin.</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('rows')">Sıra Görünümü</button>
+    <button class="tab" onclick="switchTab('floor')">Salon Krokisi</button>
+    <button class="tab" onclick="switchTab('list')">Tam Liste</button>
+  </div>
+  <div id="view-rows" class="view active"></div>
+  <div id="view-floor" class="view"></div>
+  <div id="view-list" class="view"></div>
+</div>
+
+<script>
+const CLS = [
+  {id:'4A',color:'#534AB7',students:['Selin Göral','Tuğçe Özgen','Bahar Bilici','Zeynep Özhan','Merve Uça','Candan Gürkan']},
+  {id:'4B',color:'#0F6E56',students:['Begüm Tacir','Aysun Uygun','Reyhan Has','Betül Saranga','Ayşegül Güney']},
+  {id:'4C',color:'#993C1D',students:['Birgul Yılmaz','Cigdem Sönmez','Seda Karagöz','Eda Özyardımcı','Ebru Zeynep Altay','Nur Özden Çalışkan']},
+  {id:'4D',color:'#993556',students:['Ebru','İrem Ünlü','Nur Hamzapaşaoğlu','Gamze Erzan','Başak Davala']},
+  {id:'4E',color:'#185FA5',students:['Ayşenur','Brenda','Yelda','Fikriye']},
+];
+const ROWS=[[1,2,3,4,5,6],[7,8,9,10,11,12,13],[14,15,16,17,18,19,20],[21,22,23,24,25,26]];
+const ROW_LABELS=['1. Sıra','2. Sıra','3. Sıra','4. Sıra'];
+const RA={cls:'4B',name:'Begüm Tacir'};
+const RB={cls:'4C',name:'Ebru Zeynep Altay'};
+
+let assignment={};
+
+function clsInfo(id){return CLS.find(c=>c.id===id);}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function rowOf(d){for(let i=0;i<ROWS.length;i++)if(ROWS[i].includes(d))return i;return -1;}
+function colOf(d){for(const r of ROWS)if(r.includes(d))return r.indexOf(d);return -1;}
+function distDesks(d1,d2){return Math.abs(rowOf(d1)-rowOf(d2))+Math.abs(colOf(d1)-colOf(d2));}
+
+// Smart row builder: build one row's class sequence with no consecutive same class
+// and all 5 classes present
+function buildRowSeq(counts, sz) {
+  for(let t=0;t<1000;t++){
+    const rem={...counts};
+    const row=[];
+    let last=null, ok=true;
+    for(let p=0;p<sz;p++){
+      const cands=Object.keys(rem).filter(c=>rem[c]>0&&c!==last);
+      if(!cands.length){ok=false;break;}
+      // weighted random
+      const weights=cands.map(c=>rem[c]);
+      const total=weights.reduce((a,b)=>a+b,0);
+      let r=Math.random()*total, chosen=cands[cands.length-1];
+      for(let i=0;i<cands.length;i++){r-=weights[i];if(r<=0){chosen=cands[i];break;}}
+      row.push(chosen); rem[chosen]--; last=chosen;
+    }
+    if(!ok) continue;
+    const uniq=new Set(row);
+    if(uniq.size<5) continue;
+    return {row, rem};
+  }
+  return null;
+}
+
+function draw(){
+  let valid=false, asgn={}, attempt=0;
+  while(!valid && attempt<500){
+    attempt++;
+    // Build class counts
+    const counts={};
+    CLS.forEach(c=>counts[c.id]=c.students.length);
+    
+    // Build row sequences
+    let rem={...counts};
+    const rowSeqs=[];
+    let seqOk=true;
+    for(const row of ROWS){
+      const res=buildRowSeq(rem, row.length);
+      if(!res){seqOk=false;break;}
+      rowSeqs.push(res.row);
+      rem=res.rem;
+    }
+    if(!seqOk) continue;
+    
+    // Assign actual students: shuffle students per class, then fill in order
+    const shuffled={};
+    CLS.forEach(c=>shuffled[c.id]=shuffle([...c.students]));
+    const clsIdx={};CLS.forEach(c=>clsIdx[c.id]=0);
+    
+    const map={};
+    for(let ri=0;ri<ROWS.length;ri++){
+      for(let ci=0;ci<ROWS[ri].length;ci++){
+        const desk=ROWS[ri][ci];
+        const cls=rowSeqs[ri][ci];
+        const name=shuffled[cls][clsIdx[cls]++];
+        map[desk]={cls,name};
+      }
+    }
+    
+    // Check restricted pair
+    const flat=ROWS.flat();
+    const dA=flat.find(d=>map[d].cls===RA.cls&&map[d].name===RA.name);
+    const dB=flat.find(d=>map[d].cls===RB.cls&&map[d].name===RB.name);
+    if(dA!==undefined&&dB!==undefined){
+      if(rowOf(dA)===rowOf(dB)) continue;
+      if(distDesks(dA,dB)<4) continue;
+    }
+    
+    valid=true; asgn=map;
+  }
+  
+  document.getElementById('warn').style.display=valid?'none':'block';
+  if(valid) assignment=asgn;
+  renderAll();
+}
+
+function reset(){assignment={};document.getElementById('warn').style.display='none';renderAll();}
+
+function switchTab(t){
+  const names=['rows','floor','list'];
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',names[i]===t));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+t).classList.add('active');
+}
+
+// SVG çiçek masa — görseldeki gibi dişli/çiçek kenarlı
+function makeSVG(deskNum, cls, name, color){
+  const sz=64, cx=32, cy=32, R=22, petalR=7.5, petalDist=27;
+  const petalCount=12;
+  const pc=color||'#B8B3A4';
+  const fill=color?`${color}18`:'#F5F4F0';
+  const tc=color||'#999';
+  
+  let petals='';
+  for(let i=0;i<petalCount;i++){
+    const a=(i/petalCount)*2*Math.PI - Math.PI/2;
+    const px=(cx+Math.cos(a)*petalDist).toFixed(2);
+    const py=(cy+Math.sin(a)*petalDist).toFixed(2);
+    petals+=`<circle cx="${px}" cy="${py}" r="${petalR}" fill="${pc}" opacity="0.9"/>`;
+  }
+  
+  const nameShort=name&&name.length>10?name.slice(0,10)+'…':name||'';
+  const clsText=cls?`<text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="9" font-weight="700" fill="${tc}" font-family="Segoe UI,sans-serif">${cls}</text>`:'';
+  const nameText=name?`<text x="${cx}" y="${cy+13}" text-anchor="middle" font-size="7.5" fill="${tc}" opacity="0.85" font-family="Segoe UI,sans-serif">${nameShort}</text>`:'';
+  const numText=`<text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="8" font-weight="700" fill="${tc}" opacity="0.55" font-family="Segoe UI,sans-serif">${deskNum}</text>`;
+
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" xmlns="http://www.w3.org/2000/svg">
+    ${petals}
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="${fill}" stroke="${pc}" stroke-width="2"/>
+    ${numText}${clsText}${nameText}
+  </svg>`;
+}
+
+function renderLegend(){
+  document.getElementById('legend').innerHTML=CLS.map(c=>
+    `<div class="leg"><div class="leg-dot" style="background:${c.color}"></div>
+     <span class="leg-name">${c.id}</span>
+     <span class="leg-sub">· ${c.students.length} öğrenci</span></div>`
+  ).join('');
+}
+
+function renderStats(){
+  document.getElementById('stats').innerHTML=CLS.map(c=>{
+    const pl=Object.values(assignment).filter(v=>v.cls===c.id).length;
+    return `<div class="stat" style="background:${c.color}14;border-color:${c.color}40">
+      <div style="width:9px;height:9px;border-radius:50%;background:${c.color}"></div>
+      <span style="color:${c.color};font-weight:600">${c.id}</span>
+      <span class="stat-val" style="color:${c.color}">${pl}/${c.students.length}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderRows(){
+  const el=document.getElementById('view-rows');
+  if(!Object.keys(assignment).length){el.innerHTML='<div class="empty">Kura çekmek için yukarıdaki butona tıklayın.</div>';return;}
+  el.innerHTML=ROWS.map((row,ri)=>{
+    const ids=new Set(row.map(d=>assignment[d]?.cls));
+    const allOk=CLS.every(c=>ids.has(c.id));
+    const dHtml=row.map(d=>{
+      const s=assignment[d]; const c=s?clsInfo(s.cls):null;
+      const st=s?`background:color-mix(in srgb,${c.color} 8%,white);border-color:${c.color}55;`:'';
+      const at=s?`background:${c.color}`:'background:transparent';
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+        <div class="desk-box" style="${st}">
+          <div class="desk-box-top" style="position:absolute;top:0;left:0;right:0;height:3px;${at}"></div>
+          <div class="d-num" style="${s?`color:${c.color}`:''}">Masa ${d}</div>
+          ${s?`<div class="d-cls" style="color:${c.color}">${s.cls}</div>
+               <div class="d-name" style="color:${c.color}">${s.name}</div>`:''}
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="row-card">
+      <div class="row-hdr">
+        <span class="row-badge">${ROW_LABELS[ri]}</span>
+        <span style="font-size:13px;color:var(--muted)">${row.length} masa</span>
+        <span class="row-ok ${allOk?'yes':'no'}">${allOk?'✓ Tüm şubeler mevcut':'⚠ Eksik şube'}</span>
+      </div>
+      <div class="desks-row">${dHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderFloor(){
+  const el=document.getElementById('view-floor');
+  if(!Object.keys(assignment).length){el.innerHTML='<div class="empty">Kura çektikten sonra kroki görünür.</div>';return;}
+  const legHtml=CLS.map(c=>`<div class="fp-leg"><div class="fp-dot" style="background:${c.color}"></div>${c.id}</div>`).join('');
+  const rowsHtml=ROWS.map((row,ri)=>{
+    const seatsHtml=row.map(d=>{
+      const s=assignment[d]; const c=s?clsInfo(s.cls):null;
+      const tt=s?`Masa ${d} · ${s.cls} · ${s.name}`:`Masa ${d}`;
+      return `<div class="fp-seat">
+        ${makeSVG(d,s?s.cls:null,s?s.name:null,s?c.color:null)}
+        <div class="fp-tt">${tt}</div>
+      </div>`;
+    }).join('');
+    return `<div class="fp-row-wrap">
+      <div class="fp-row-lbl">${ROW_LABELS[ri]}</div>
+      <div class="fp-desks">${seatsHtml}</div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML=`<div class="floorplan">
+    <div class="fp-legend">${legHtml}</div>
+    <div class="fp-room">
+      <div class="fp-stage-area">
+        <div class="fp-stage">
+          <div class="fp-stage-back"></div>
+          <div class="fp-stage-front">S A H N E</div>
+        </div>
+      </div>
+      <div class="fp-rows">${rowsHtml}</div>
+    </div>
+  </div>`;
+}
+
+function renderList(){
+  const el=document.getElementById('view-list');
+  if(!Object.keys(assignment).length){el.innerHTML='<div class="empty">Kura çektikten sonra liste görünür.</div>';return;}
+  let rows='';
+  ROWS.forEach((row,ri)=>{
+    rows+=`<tr class="row-sep"><td colspan="3">${ROW_LABELS[ri]}</td></tr>`;
+    row.forEach(d=>{
+      const s=assignment[d]; const c=s?clsInfo(s.cls):null;
+      rows+=`<tr><td><strong>${d}</strong></td>
+        <td>${s?`<span class="cls-badge" style="background:${c.color}">${s.cls}</span>`:'-'}</td>
+        <td>${s?s.name:'-'}</td></tr>`;
+    });
+  });
+  el.innerHTML=`<table class="list-table">
+    <thead><tr><th>Masa</th><th>Şube</th><th>Öğrenci</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function renderAll(){renderLegend();renderStats();renderRows();renderFloor();renderList();}
+renderAll();
+</script>
+</body>
+</html>
